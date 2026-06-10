@@ -1,0 +1,259 @@
+# viewport
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สลับตำแหน่งตัวเลข PRO V2</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Tahoma,sans-serif;
+    max-width:1000px;
+    margin:auto;
+    padding:10px;
+    background:#f5f5f5;
+}
+
+h2{
+    text-align:center;
+    margin-bottom:10px;
+}
+
+textarea{
+    width:100%;
+    height:180px;
+    padding:10px;
+    font-size:14px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    resize:vertical;
+}
+
+.buttons{
+    margin:10px 0;
+}
+
+button{
+    padding:8px 12px;
+    margin:3px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    background:#1976d2;
+    color:#fff;
+}
+
+button:hover{
+    opacity:.9;
+}
+
+.result{
+    margin-top:10px;
+}
+
+#output{
+    background:#fff;
+}
+
+.info,.report{
+    margin-top:10px;
+    background:#fff;
+    padding:10px;
+    border-radius:8px;
+    font-size:13px;
+    line-height:1.7;
+}
+
+.report{
+    white-space:pre-wrap;
+}
+</style>
+</head>
+<body>
+
+<h2>🔄 สลับตำแหน่งตัวเลข PRO V2</h2>
+
+<textarea id="input" placeholder="1234
+5678
+9012"></textarea>
+
+<div class="buttons">
+    <button onclick="swapThousandsHundreds()">พัน⇄ร้อย</button>
+    <button onclick="swapHundredsTens()">ร้อย⇄สิบ</button>
+    <button onclick="swapTensUnits()">สิบ⇄หน่วย</button>
+    <button onclick="reverse2Digit()">สลับ 2 ตัว</button>
+    <button onclick="removeDuplicate()">ตัดซ้ำ</button>
+    <button onclick="viewReport()">View Report</button>
+    <button onclick="copyResult()">📋 คัดลอกผลลัพธ์</button>
+    <button onclick="clearAll()">🗑 ล้างข้อมูล</button>
+</div>
+
+<div class="result">
+    <textarea id="output" readonly placeholder="ผลลัพธ์"></textarea>
+</div>
+
+<div id="report" class="report"></div>
+
+<div class="info">
+<b>Logic</b><br>
+พัน⇄ร้อย : 1234 → 2134<br>
+ร้อย⇄สิบ : 1234 → 1324<br>
+สิบ⇄หน่วย : 1234 → 1243<br>
+สลับ 2 ตัว : 01 → 10
+</div>
+
+<script>
+
+function getNumbers(){
+    return document.getElementById("input")
+        .value
+        .split(/[\s,]+/)
+        .filter(x=>x.trim()!="");
+}
+
+function showResult(arr){
+    document.getElementById("output").value = arr.join(",");
+}
+
+function swapThousandsHundreds(){
+
+    const nums = getNumbers();
+
+    const result = nums.map(n=>{
+
+        if(n.length===4){
+            return n[1]+n[0]+n[2]+n[3];
+        }
+
+        if(n.length===3){
+            return n[1]+n[0]+n[2];
+        }
+
+        return n;
+    });
+
+    showResult(result);
+}
+
+function swapHundredsTens(){
+
+    const nums = getNumbers();
+
+    const result = nums.map(n=>{
+
+        if(n.length===4){
+            return n[0]+n[2]+n[1]+n[3];
+        }
+
+        if(n.length===3){
+            return n[1]+n[0]+n[2];
+        }
+
+        return n;
+    });
+
+    showResult(result);
+}
+
+function swapTensUnits(){
+
+    const nums = getNumbers();
+
+    const result = nums.map(n=>{
+
+        if(n.length===4){
+            return n[0]+n[1]+n[3]+n[2];
+        }
+
+        if(n.length===3){
+            return n[0]+n[2]+n[1];
+        }
+
+        return n;
+    });
+
+    showResult(result);
+}
+
+function reverse2Digit(){
+
+    const nums = getNumbers();
+
+    const result = nums.map(n=>{
+
+        if(n.length===2){
+            return n[1]+n[0];
+        }
+
+        return n;
+    });
+
+    showResult(result);
+}
+
+function removeDuplicate(){
+
+    let txt = document.getElementById("output").value;
+
+    if(!txt) return;
+
+    let arr = txt.split(",")
+        .map(x=>x.trim())
+        .filter(Boolean);
+
+    arr = [...new Set(arr)];
+
+    showResult(arr);
+}
+
+function viewReport(){
+
+    let inputCount = getNumbers().length;
+
+    let output = document.getElementById("output").value;
+
+    let outArr = output
+        .split(",")
+        .map(x=>x.trim())
+        .filter(Boolean);
+
+    let unique = [...new Set(outArr)];
+
+    document.getElementById("report").innerText =
+`📊 REPORT
+
+จำนวนข้อมูลเข้า : ${inputCount}
+จำนวนผลลัพธ์ : ${outArr.length}
+จำนวนไม่ซ้ำ : ${unique.length}`;
+}
+
+function copyResult(){
+
+    const txt = document.getElementById("output").value;
+
+    if(!txt){
+        alert("ไม่มีข้อมูล");
+        return;
+    }
+
+    navigator.clipboard.writeText(txt);
+    alert("คัดลอกแล้ว");
+}
+
+function clearAll(){
+
+    document.getElementById("input").value = "";
+    document.getElementById("output").value = "";
+    document.getElementById("report").innerHTML = "";
+
+}
+
+</script>
+
+</body>
+</html>
